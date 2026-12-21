@@ -1,0 +1,51 @@
+{
+  "timestamp_utc": "2026-12-21T16:17:19.955403+00:00",
+  "python": "3.13.18",
+  "torch": "2.14.1+cu130",
+  "cuda_version": "13.0",
+  "cuda_available": true,
+  "gpu": {
+    "name": "Tesla T4",
+    "vram_gb": 14.56,
+    "compute_capability": "sm_75",
+    "sm_count": 40,
+    "bf16_supported": true,
+    "fp8_hw_capable": false,
+    "nvfp4_hw_capable": false,
+    "arch_note": "Turing (T4) — FP16/INT8, no native BF16/FP8"
+  },
+  "benchmarks": {
+    "hbm_bandwidth": {
+      "median_ms": 4.438,
+      "effective_gb_s": 241.9
+    },
+    "bf16_gemm": {
+      "shape": [4096, 4096, 4096],
+      "median_ms": 54.379,
+      "tflops": 2.5,
+      "max_abs_err_vs_fp32": 0.000499,
+      "rel_rmse_vs_fp32": 0.00287
+    },
+    "fp8_gemm": {
+      "supported": false,
+      "reason": "Compute capability sm_75 < sm_89 (Ada/Hopper/Blackwell required)"
+    }
+  },
+  "packages": {
+    "transformers": "5.24.1",
+    "accelerate": "1.16.0",
+    "bitsandbytes": null,
+    "torchao": "0.10.0",
+    "triton": "3.8.0",
+    "datasets": "5.0.1",
+    "circuit-tracer": null,
+    "nnsight": null
+  },
+  "hf_probe": {
+    "ok": true,
+    "model_id": "Qwen/Qwen3-0.6B",
+    "num_hidden_layers": 28,
+    "hidden_size": 1024,
+    "elapsed_sec": 12.9
+  }
+}
