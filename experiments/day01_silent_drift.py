@@ -53,7 +53,7 @@ BATCH_SIZE = int(os.environ.get("BATCH_SIZE", "8"))
 
 
 def load_wikitext_chunks(tokenizer, num_chunks: int, seq_len: int) -> torch.Tensor:
-    ds = load_dataset("wikitext", "wikitext-2-raw-v1", split="test")
+    ds = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split="test")
     text = "\n\n".join(x["text"] for x in ds if x["text"].strip())
     ids = tokenizer.encode(text, add_special_tokens=False)
     needed = num_chunks * seq_len
