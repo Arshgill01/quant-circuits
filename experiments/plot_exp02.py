@@ -35,7 +35,7 @@ def render_for_tag(tag: str) -> None:
         ("awq_int4_g128", "AWQ INT4 (g128)"),
         ("int4_g128", "RTN INT4 (g128)"),
     ]
-    fig, axes = plt.subplots(1, 5, figsize=(19.0, 5.2))
+    fig, axes = plt.subplots(1, 5, figsize=(20.0, 5.2), layout="constrained")
     bf16_grid = np.array(by_name["bf16"]["tasks"]["ioi"]["head_effects_grid"])
     vmax = max(0.15, float(np.percentile(np.abs(bf16_grid), 99.5)))
 
@@ -49,47 +49,46 @@ def render_for_tag(tag: str) -> None:
         if ax is axes[0]:
             ax.set_ylabel("Layer Index (0..35)", fontsize=9.5)
 
-    # Panel 5: Shift map (INT4 - BF16) showing dying heads (blue) & backup heads (red)
+    # Panel 5: Shift map (INT4 - BF16) showing dying heads (pink) & backup heads (green)
     int4_grid = np.array(by_name["int4_g128"]["tasks"]["ioi"]["head_effects_grid"])
     diff = int4_grid - bf16_grid
     dmax = max(0.08, float(np.percentile(np.abs(diff), 99.5)))
     im_diff = axes[4].imshow(diff, aspect="auto", cmap="PiYG", vmin=-dmax, vmax=dmax, origin="lower")
-    axes[4].set_title("Circuit Shift (INT4 - BF16)\nGreen = Backup Head Gain", fontsize=10, pad=8)
+    axes[4].set_title("Circuit Shift (INT4 - BF16)\nPink = Damaged | Green = Backup", fontsize=10, pad=8)
     axes[4].set_xlabel("Head Index (0..31)", fontsize=9)
 
-    fig.colorbar(im, ax=axes[:4].tolist(), fraction=0.015, pad=0.015, label="Normalized Causal Effect")
-    fig.colorbar(im_diff, ax=axes[4], fraction=0.046, pad=0.04, label="Δ Causal Effect")
+    fig.colorbar(im, ax=axes[:4], shrink=0.88, pad=0.015, label="Normalized Causal Effect")
+    fig.colorbar(im_diff, ax=axes[4], shrink=0.88, pad=0.02, label="Δ Causal Effect")
     fig.suptitle(
         f"Phase 2: Exhaustive {data['num_layers']*data['num_heads']:,}-Head Activation Patching on IOI ({data['model_id']})",
         fontsize=14.5,
         fontweight="bold",
-        y=0.99,
     )
-    plt.tight_layout(rect=[0, 0.01, 0.98, 0.93])
     out1 = PLOTS_DIR / f"exp02_head_heatmaps_{tag}.png"
     fig.savefig(out1)
     plt.close(fig)
 
-    # 2. Summary Panel: Head Correlation vs BF16, Knockout Drop vs Random Control, Cross-Precision Transplant
+    # 2. Summary Panel: Backbone Pearson r vs Top-20 Jaccard vs Spearman rho, Knockout Control, Cross-Precision Transplant
     order = ["fp8_e4m3_pc", "fp4_e2m1_g16", "nf4_g64", "awq_int4_g128", "int4_g128"]
     labels = [by_name[k]["label"] for k in order]
     x = np.arange(len(order))
 
     fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(17.5, 5.6))
 
-    for tkey, tlabel, color, marker in [
-        ("ioi", "IOI", "#bc8cff", "o"),
-        ("code_copy", "Code Copy", "#39c5cf", "s"),
-        ("factual", "Factual", "#3fb950", "^"),
-    ]:
-        rs = [by_name[k]["tasks"][tkey]["head_pearson_vs_bf16"] for k in order]
-        ax1.plot(x, rs, marker=marker, linewidth=2.2, markersize=7, color=color, label=tlabel)
+    # Plot mean across all 3 tasks for Pearson r (mega-heads), Top-20 Jaccard (circuit membership), and Spearman rho (full rank)
+    tasks3 = ("ioi", "code_copy", "factual")
+    p_vals = [np.mean([by_name[k]["tasks"][t]["head_pearson_vs_bf16"] for t in tasks3]) for k in order]
+    j_vals = [np.mean([by_name[k]["tasks"][t]["top20_jaccard_vs_bf16"] for t in tasks3]) for k in order]
+    s_vals = [np.mean([by_name[k]["tasks"][t]["head_spearman_vs_bf16"] for t in tasks3]) for k in order]
+    ax1.plot(x, p_vals, marker="o", linewidth=2.3, markersize=7, color="#3fb950", label="Head Pearson r (mega-heads)")
+    ax1.plot(x, j_vals, marker="s", linewidth=2.3, markersize=7, color="#bc8cff", label="Top-20 Circuit Jaccard")
+    ax1.plot(x, s_vals, marker="^", linewidth=2.3, markersize=7, color="#f85149", label="Full 1,152-Head Spearman ρ")
     ax1.set_xticks(x)
     ax1.set_xticklabels(labels, rotation=22, ha="right", fontsize=8.8)
-    ax1.set_ylabel("Head Causal Map Pearson r vs BF16")
-    ax1.set_title("Do the Same Heads Still Do the Work?", pad=10)
-    ax1.set_ylim(0, 1.05)
-    ax1.legend(frameon=True, fontsize=8.8)
+    ax1.set_ylabel("Similarity vs BF16 (Mean of 3 Tasks)")
+    ax1.set_title("Mega-Heads Survive, Supporting Circuit Scrambles", pad=10)
+    ax1.set_ylim(0.25, 1.05)
+    ax1.legend(frameon=True, fontsize=8.5, loc="lower left")
 
     # Panel 2: Causal Knockout Faithfulness (Top-20 BF16 heads vs 5 Random-Head Control Seeds) on IOI
     ko_order = ["bf16"] + order
