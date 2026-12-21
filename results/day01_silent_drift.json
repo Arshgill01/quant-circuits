@@ -1,0 +1,1401 @@
+{
+  "timestamp_utc": "2026-12-21T17:23:51.566817+00:00",
+  "model_id": "Qwen/Qwen3-4B",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "wikitext_shape": [
+    48,
+    256
+  ],
+  "task_counts": {
+    "factual": 47,
+    "ioi": 64,
+    "arithmetic": 42
+  },
+  "total_elapsed_sec": 135.27,
+  "integrity_check": {
+    "restored_bf16_flip_pct": 0.0,
+    "restored_bf16_kl_nats": 6e-05
+  },
+  "configs": [
+    {
+      "name": "bf16",
+      "label": "BF16 (ref)",
+      "bits_effective": 16.0,
+      "include_lm_head": false,
+      "elapsed_sec": 12.02,
+      "weight_error": {
+        "mean_rel_rmse": 0.0,
+        "max_abs_err": 0.0,
+        "per_layer_rel_rmse": {},
+        "by_proj": {}
+      },
+      "wikitext2": {
+        "tokens": 12240,
+        "ppl": 22.6122,
+        "top1_flip_pct": 0.0,
+        "high_conf_flip_pct": 0.0,
+        "high_conf_tokens": 0,
+        "top5_overlap_pct": 100.0,
+        "kl_mean_nats": 0.0,
+        "kl_p95_nats": 0.0,
+        "sample_flips": [],
+        "delta_ppl_pct": 0.0
+      },
+      "tasks": {
+        "factual": {
+          "n": 47,
+          "acc_pct": 97.87,
+          "mean_logit_diff": 8.9973,
+          "logit_diff_retained_pct": 100.0,
+          "top1_flip_pct": 0.0,
+          "kl_mean_nats": 0.0
+        },
+        "ioi": {
+          "n": 64,
+          "acc_pct": 96.88,
+          "mean_logit_diff": 7.98,
+          "logit_diff_retained_pct": 100.0,
+          "top1_flip_pct": 0.0,
+          "kl_mean_nats": 0.0
+        },
+        "arithmetic": {
+          "n": 42,
+          "acc_pct": 100.0,
+          "mean_logit_diff": 6.9226,
+          "logit_diff_retained_pct": 100.0,
+          "top1_flip_pct": 0.0,
+          "kl_mean_nats": 0.0
+        }
+      }
+    },
+    {
+      "name": "fp8_e4m3_pc",
+      "label": "FP8 E4M3 (per-ch)",
+      "bits_effective": 8.0,
+      "include_lm_head": false,
+      "elapsed_sec": 12.4,
+      "weight_error": {
+        "mean_rel_rmse": 0.026494,
+        "max_abs_err": 0.039062,
+        "per_layer_rel_rmse": {
+          "0": 0.0265,
+          "1": 0.026486,
+          "2": 0.02649,
+          "3": 0.026485,
+          "4": 0.026492,
+          "5": 0.026479,
+          "6": 0.026482,
+          "7": 0.026488,
+          "8": 0.026494,
+          "9": 0.026479,
+          "10": 0.026487,
+          "11": 0.026491,
+          "12": 0.026476,
+          "13": 0.026489,
+          "14": 0.026493,
+          "15": 0.026496,
+          "16": 0.026491,
+          "17": 0.026492,
+          "18": 0.026493,
+          "19": 0.026482,
+          "20": 0.02649,
+          "21": 0.026485,
+          "22": 0.026479,
+          "23": 0.026481,
+          "24": 0.026475,
+          "25": 0.026496,
+          "26": 0.026494,
+          "27": 0.026493,
+          "28": 0.026498,
+          "29": 0.02648,
+          "30": 0.026489,
+          "31": 0.026496,
+          "32": 0.026477,
+          "33": 0.026486,
+          "34": 0.026485,
+          "35": 0.02649
+        },
+        "by_proj": {
+          "down_proj": 0.026506,
+          "gate_proj": 0.026485,
+          "k_proj": 0.026461,
+          "o_proj": 0.026499,
+          "q_proj": 0.02648,
+          "up_proj": 0.026502,
+          "v_proj": 0.026481
+        }
+      },
+      "wikitext2": {
+        "tokens": 12240,
+        "ppl": 22.6719,
+        "top1_flip_pct": 4.257,
+        "high_conf_flip_pct": 0.0,
+        "high_conf_tokens": 4817,
+        "top5_overlap_pct": 95.142,
+        "kl_mean_nats": 0.0103,
+        "kl_p95_nats": 0.03351,
+        "sample_flips": [
+          {
+            "context": " constant unrest . \n\n\n Although initially he was little @-",
+            "bf16_tok": "@",
+            "bf16_prob": 0.79,
+            "quant_tok": "known",
+            "quant_prob": 0.497,
+            "kl_nats": 0.456
+          }
+        ],
+        "delta_ppl_pct": 0.264
+      },
+      "tasks": {
+        "factual": {
+          "n": 47,
+          "acc_pct": 97.87,
+          "mean_logit_diff": 8.8737,
+          "logit_diff_retained_pct": 98.63,
+          "top1_flip_pct": 4.26,
+          "kl_mean_nats": 0.00564
+        },
+        "ioi": {
+          "n": 64,
+          "acc_pct": 96.88,
+          "mean_logit_diff": 8.186,
+          "logit_diff_retained_pct": 102.58,
+          "top1_flip_pct": 12.5,
+          "kl_mean_nats": 0.05885
+        },
+        "arithmetic": {
+          "n": 42,
+          "acc_pct": 100.0,
+          "mean_logit_diff": 6.8899,
+          "logit_diff_retained_pct": 99.53,
+          "top1_flip_pct": 2.38,
+          "kl_mean_nats": 0.01195
+        }
+      }
+    },
+    {
+      "name": "int8_pc",
+      "label": "INT8 (per-ch)",
+      "bits_effective": 8.0,
+      "include_lm_head": false,
+      "elapsed_sec": 12.35,
+      "weight_error": {
+        "mean_rel_rmse": 0.010317,
+        "max_abs_err": 0.007812,
+        "per_layer_rel_rmse": {
+          "0": 0.00982,
+          "1": 0.010344,
+          "2": 0.010677,
+          "3": 0.01042,
+          "4": 0.010266,
+          "5": 0.010328,
+          "6": 0.010533,
+          "7": 0.010152,
+          "8": 0.009815,
+          "9": 0.010451,
+          "10": 0.010065,
+          "11": 0.010096,
+          "12": 0.010407,
+          "13": 0.010415,
+          "14": 0.010268,
+          "15": 0.01025,
+          "16": 0.010183,
+          "17": 0.010255,
+          "18": 0.010312,
+          "19": 0.010762,
+          "20": 0.010347,
+          "21": 0.010474,
+          "22": 0.01094,
+          "23": 0.010707,
+          "24": 0.01083,
+          "25": 0.009981,
+          "26": 0.009959,
+          "27": 0.009984,
+          "28": 0.009979,
+          "29": 0.0101,
+          "30": 0.010227,
+          "31": 0.01013,
+          "32": 0.010307,
+          "33": 0.010314,
+          "34": 0.010407,
+          "35": 0.010433
+        },
+        "by_proj": {
+          "down_proj": 0.011981,
+          "gate_proj": 0.009749,
+          "k_proj": 0.010593,
+          "o_proj": 0.010564,
+          "q_proj": 0.009946,
+          "up_proj": 0.009335,
+          "v_proj": 0.009959
+        }
+      },
+      "wikitext2": {
+        "tokens": 12240,
+        "ppl": 22.6663,
+        "top1_flip_pct": 2.908,
+        "high_conf_flip_pct": 0.0,
+        "high_conf_tokens": 4817,
+        "top5_overlap_pct": 96.583,
+        "kl_mean_nats": 0.00453,
+        "kl_p95_nats": 0.01291,
+        "sample_flips": [],
+        "delta_ppl_pct": 0.239
+      },
+      "tasks": {
+        "factual": {
+          "n": 47,
+          "acc_pct": 97.87,
+          "mean_logit_diff": 8.873,
+          "logit_diff_retained_pct": 98.62,
+          "top1_flip_pct": 0.0,
+          "kl_mean_nats": 0.00174
+        },
+        "ioi": {
+          "n": 64,
+          "acc_pct": 96.88,
+          "mean_logit_diff": 8.1763,
+          "logit_diff_retained_pct": 102.46,
+          "top1_flip_pct": 6.25,
+          "kl_mean_nats": 0.0206
+        },
+        "arithmetic": {
+          "n": 42,
+          "acc_pct": 100.0,
+          "mean_logit_diff": 7.003,
+          "logit_diff_retained_pct": 101.16,
+          "top1_flip_pct": 2.38,
+          "kl_mean_nats": 0.00534
+        }
+      }
+    },
+    {
+      "name": "fp4_e2m1_g16",
+      "label": "FP4 E2M1 (g16 / NVFP4)",
+      "bits_effective": 5.0,
+      "include_lm_head": false,
+      "elapsed_sec": 13.35,
+      "weight_error": {
+        "mean_rel_rmse": 0.093898,
+        "max_abs_err": 0.148438,
+        "per_layer_rel_rmse": {
+          "0": 0.093922,
+          "1": 0.094006,
+          "2": 0.093855,
+          "3": 0.09389,
+          "4": 0.093892,
+          "5": 0.09391,
+          "6": 0.093938,
+          "7": 0.093967,
+          "8": 0.093939,
+          "9": 0.093863,
+          "10": 0.0939,
+          "11": 0.093928,
+          "12": 0.09386,
+          "13": 0.093795,
+          "14": 0.093793,
+          "15": 0.093784,
+          "16": 0.093812,
+          "17": 0.093797,
+          "18": 0.093801,
+          "19": 0.093755,
+          "20": 0.093771,
+          "21": 0.093768,
+          "22": 0.093755,
+          "23": 0.093773,
+          "24": 0.09381,
+          "25": 0.093912,
+          "26": 0.093912,
+          "27": 0.093941,
+          "28": 0.093964,
+          "29": 0.093952,
+          "30": 0.093971,
+          "31": 0.093959,
+          "32": 0.093944,
+          "33": 0.093945,
+          "34": 0.093945,
+          "35": 0.093919
+        },
+        "by_proj": {
+          "down_proj": 0.09369,
+          "gate_proj": 0.093972,
+          "k_proj": 0.093836,
+          "o_proj": 0.093999,
+          "q_proj": 0.093889,
+          "up_proj": 0.093969,
+          "v_proj": 0.093799
+        }
+      },
+      "wikitext2": {
+        "tokens": 12240,
+        "ppl": 22.6126,
+        "top1_flip_pct": 13.578,
+        "high_conf_flip_pct": 1.225,
+        "high_conf_tokens": 4817,
+        "top5_overlap_pct": 85.042,
+        "kl_mean_nats": 0.10285,
+        "kl_p95_nats": 0.40788,
+        "sample_flips": [
+          {
+            "context": "05 theatre productions of the Philip Ridley play Mercury Fur",
+            "bf16_tok": " and",
+            "bf16_prob": 0.656,
+            "quant_tok": "rows",
+            "quant_prob": 0.311,
+            "kl_nats": 1.8642
+          },
+          {
+            "context": " Whishaw in the play Citizenship written by Mark Raven",
+            "bf16_tok": "hill",
+            "bf16_prob": 0.806,
+            "quant_tok": " -",
+            "quant_prob": 0.921,
+            "kl_nats": 4.3914
+          },
+          {
+            "context": " theatre production of How to Curse directed by Josie R",
+            "bf16_tok": "ourke",
+            "bf16_prob": 0.681,
+            "quant_tok": ".",
+            "quant_prob": 0.34,
+            "kl_nats": 1.3854
+          },
+          {
+            "context": " May 2008 , Boulter made",
+            "bf16_tok": " her",
+            "bf16_prob": 0.671,
+            "quant_tok": " a",
+            "quant_prob": 0.611,
+            "kl_nats": 0.1872
+          },
+          {
+            "context": "oulter made a guest appearance on a two @-",
+            "bf16_tok": "hour",
+            "bf16_prob": 0.891,
+            "quant_tok": "episode",
+            "quant_prob": 0.524,
+            "kl_nats": 0.7193
+          },
+          {
+            "context": " , followed by an appearance on the television series Survivors",
+            "bf16_tok": " .",
+            "bf16_prob": 0.785,
+            "quant_tok": " '",
+            "quant_prob": 0.586,
+            "kl_nats": 0.7814
+          },
+          {
+            "context": "ry \" in the episode , \" In Safe Hands \"",
+            "bf16_tok": " .",
+            "bf16_prob": 0.689,
+            "quant_tok": " (",
+            "quant_prob": 0.571,
+            "kl_nats": 0.2529
+          },
+          {
+            "context": " Court Theatre . A review of Boulter 's",
+            "bf16_tok": " performance",
+            "bf16_prob": 0.82,
+            "quant_tok": " work",
+            "quant_prob": 0.489,
+            "kl_nats": 1.1347
+          }
+        ],
+        "delta_ppl_pct": 0.002
+      },
+      "tasks": {
+        "factual": {
+          "n": 47,
+          "acc_pct": 97.87,
+          "mean_logit_diff": 8.9116,
+          "logit_diff_retained_pct": 99.05,
+          "top1_flip_pct": 4.26,
+          "kl_mean_nats": 0.06185
+        },
+        "ioi": {
+          "n": 64,
+          "acc_pct": 100.0,
+          "mean_logit_diff": 7.7236,
+          "logit_diff_retained_pct": 96.79,
+          "top1_flip_pct": 12.5,
+          "kl_mean_nats": 0.28336
+        },
+        "arithmetic": {
+          "n": 42,
+          "acc_pct": 100.0,
+          "mean_logit_diff": 5.2381,
+          "logit_diff_retained_pct": 75.67,
+          "top1_flip_pct": 16.67,
+          "kl_mean_nats": 0.14119
+        }
+      }
+    },
+    {
+      "name": "nf4_g64",
+      "label": "NF4 (g64)",
+      "bits_effective": 4.25,
+      "include_lm_head": false,
+      "elapsed_sec": 13.92,
+      "weight_error": {
+        "mean_rel_rmse": 0.09275,
+        "max_abs_err": 0.148438,
+        "per_layer_rel_rmse": {
+          "0": 0.092653,
+          "1": 0.092695,
+          "2": 0.09447,
+          "3": 0.092934,
+          "4": 0.092876,
+          "5": 0.092757,
+          "6": 0.092773,
+          "7": 0.092626,
+          "8": 0.092498,
+          "9": 0.092883,
+          "10": 0.092658,
+          "11": 0.092705,
+          "12": 0.092753,
+          "13": 0.092921,
+          "14": 0.092789,
+          "15": 0.092927,
+          "16": 0.092814,
+          "17": 0.092873,
+          "18": 0.092839,
+          "19": 0.09305,
+          "20": 0.09292,
+          "21": 0.092942,
+          "22": 0.093188,
+          "23": 0.093006,
+          "24": 0.093014,
+          "25": 0.092593,
+          "26": 0.092592,
+          "27": 0.092613,
+          "28": 0.092511,
+          "29": 0.092651,
+          "30": 0.092606,
+          "31": 0.09262,
+          "32": 0.092716,
+          "33": 0.092789,
+          "34": 0.092764,
+          "35": 0.092747
+        },
+        "by_proj": {
+          "down_proj": 0.09363,
+          "gate_proj": 0.092525,
+          "k_proj": 0.093032,
+          "o_proj": 0.092327,
+          "q_proj": 0.092777,
+          "up_proj": 0.092474,
+          "v_proj": 0.093023
+        }
+      },
+      "wikitext2": {
+        "tokens": 12240,
+        "ppl": 24.6559,
+        "top1_flip_pct": 14.42,
+        "high_conf_flip_pct": 1.64,
+        "high_conf_tokens": 4817,
+        "top5_overlap_pct": 84.074,
+        "kl_mean_nats": 0.12646,
+        "kl_p95_nats": 0.4809,
+        "sample_flips": [
+          {
+            "context": "000 . This was followed by a starring role",
+            "bf16_tok": " in",
+            "bf16_prob": 0.716,
+            "quant_tok": " on",
+            "quant_prob": 0.487,
+            "kl_nats": 0.11
+          },
+          {
+            "context": " at the Royal Court Theatre . He had a guest role",
+            "bf16_tok": " in",
+            "bf16_prob": 0.845,
+            "quant_tok": " on",
+            "quant_prob": 0.559,
+            "kl_nats": 0.3724
+          },
+          {
+            "context": " He had a guest role in the television series Judge John",
+            "bf16_tok": " De",
+            "bf16_prob": 0.896,
+            "quant_tok": " Hart",
+            "quant_prob": 0.155,
+            "kl_nats": 4.0101
+          },
+          {
+            "context": " had a guest role in the television series Judge John De",
+            "bf16_tok": "ed",
+            "bf16_prob": 0.846,
+            "quant_tok": "ere",
+            "quant_prob": 0.283,
+            "kl_nats": 2.483
+          },
+          {
+            "context": " performed at the Drum Theatre in Plymouth and the Menier",
+            "bf16_tok": " Chocolate",
+            "bf16_prob": 0.948,
+            "quant_tok": " Theatre",
+            "quant_prob": 0.495,
+            "kl_nats": 3.8553
+          },
+          {
+            "context": " Whishaw in the play Citizenship written by Mark Raven",
+            "bf16_tok": "hill",
+            "bf16_prob": 0.806,
+            "quant_tok": "-H",
+            "quant_prob": 0.674,
+            "kl_nats": 1.9162
+          },
+          {
+            "context": "8 , Daylight Robbery by filmmaker Paris Leont",
+            "bf16_tok": "ev",
+            "bf16_prob": 0.854,
+            "quant_tok": "ides",
+            "quant_prob": 0.227,
+            "kl_nats": 1.3989
+          },
+          {
+            "context": " , followed by an appearance on the television series Survivors",
+            "bf16_tok": " .",
+            "bf16_prob": 0.785,
+            "quant_tok": " '",
+            "quant_prob": 0.729,
+            "kl_nats": 1.1985
+          }
+        ],
+        "delta_ppl_pct": 9.038
+      },
+      "tasks": {
+        "factual": {
+          "n": 47,
+          "acc_pct": 97.87,
+          "mean_logit_diff": 9.5918,
+          "logit_diff_retained_pct": 106.61,
+          "top1_flip_pct": 4.26,
+          "kl_mean_nats": 0.06383
+        },
+        "ioi": {
+          "n": 64,
+          "acc_pct": 100.0,
+          "mean_logit_diff": 10.3534,
+          "logit_diff_retained_pct": 129.74,
+          "top1_flip_pct": 31.25,
+          "kl_mean_nats": 0.681
+        },
+        "arithmetic": {
+          "n": 42,
+          "acc_pct": 100.0,
+          "mean_logit_diff": 6.1667,
+          "logit_diff_retained_pct": 89.08,
+          "top1_flip_pct": 7.14,
+          "kl_mean_nats": 0.24177
+        }
+      }
+    },
+    {
+      "name": "int4_g32",
+      "label": "INT4 (g32)",
+      "bits_effective": 4.5,
+      "include_lm_head": false,
+      "elapsed_sec": 12.34,
+      "weight_error": {
+        "mean_rel_rmse": 0.098825,
+        "max_abs_err": 0.085449,
+        "per_layer_rel_rmse": {
+          "0": 0.098602,
+          "1": 0.098487,
+          "2": 0.101515,
+          "3": 0.099091,
+          "4": 0.099,
+          "5": 0.098783,
+          "6": 0.098691,
+          "7": 0.098436,
+          "8": 0.09833,
+          "9": 0.099132,
+          "10": 0.098681,
+          "11": 0.098729,
+          "12": 0.098934,
+          "13": 0.099315,
+          "14": 0.099113,
+          "15": 0.099393,
+          "16": 0.099128,
+          "17": 0.099268,
+          "18": 0.099219,
+          "19": 0.099584,
+          "20": 0.099404,
+          "21": 0.099477,
+          "22": 0.099824,
+          "23": 0.099561,
+          "24": 0.099477,
+          "25": 0.098538,
+          "26": 0.098537,
+          "27": 0.098541,
+          "28": 0.098267,
+          "29": 0.098576,
+          "30": 0.098411,
+          "31": 0.098511,
+          "32": 0.098679,
+          "33": 0.09882,
+          "34": 0.098789,
+          "35": 0.098773
+        },
+        "by_proj": {
+          "down_proj": 0.100686,
+          "gate_proj": 0.098263,
+          "k_proj": 0.09939,
+          "o_proj": 0.097934,
+          "q_proj": 0.098909,
+          "up_proj": 0.09822,
+          "v_proj": 0.099523
+        }
+      },
+      "wikitext2": {
+        "tokens": 12240,
+        "ppl": 24.5434,
+        "top1_flip_pct": 15.931,
+        "high_conf_flip_pct": 2.014,
+        "high_conf_tokens": 4817,
+        "top5_overlap_pct": 82.58,
+        "kl_mean_nats": 0.15842,
+        "kl_p95_nats": 0.56566,
+        "sample_flips": [
+          {
+            "context": " television and theatre actor . He had a guest @-",
+            "bf16_tok": "@",
+            "bf16_prob": 0.693,
+            "quant_tok": "role",
+            "quant_prob": 0.657,
+            "kl_nats": 1.2115
+          },
+          {
+            "context": " He had a guest role in the television series Judge John",
+            "bf16_tok": " De",
+            "bf16_prob": 0.896,
+            "quant_tok": " Dr",
+            "quant_prob": 0.139,
+            "kl_nats": 2.667
+          },
+          {
+            "context": " . He was cast in the 2005",
+            "bf16_tok": " film",
+            "bf16_prob": 0.731,
+            "quant_tok": " television",
+            "quant_prob": 0.448,
+            "kl_nats": 0.3268
+          },
+          {
+            "context": " He was cast in the 2005 theatre",
+            "bf16_tok": " production",
+            "bf16_prob": 0.87,
+            "quant_tok": " play",
+            "quant_prob": 0.546,
+            "kl_nats": 0.432
+          },
+          {
+            "context": "005 theatre productions of the Philip Ridley play Mercury",
+            "bf16_tok": " and",
+            "bf16_prob": 0.774,
+            "quant_tok": " ,",
+            "quant_prob": 0.546,
+            "kl_nats": 1.5564
+          },
+          {
+            "context": "05 theatre productions of the Philip Ridley play Mercury Fur",
+            "bf16_tok": " and",
+            "bf16_prob": 0.656,
+            "quant_tok": " ,",
+            "quant_prob": 0.527,
+            "kl_nats": 1.4016
+          },
+          {
+            "context": " in London . He was directed by John Tiffany and starred",
+            "bf16_tok": " with",
+            "bf16_prob": 0.721,
+            "quant_tok": " alongside",
+            "quant_prob": 0.61,
+            "kl_nats": 0.4133
+          },
+          {
+            "context": " was directed by John Tiffany and starred alongside Ben Whish",
+            "bf16_tok": "aw",
+            "bf16_prob": 0.999,
+            "quant_tok": "ant",
+            "quant_prob": 0.771,
+            "kl_nats": 1.506
+          }
+        ],
+        "delta_ppl_pct": 8.541
+      },
+      "tasks": {
+        "factual": {
+          "n": 47,
+          "acc_pct": 97.87,
+          "mean_logit_diff": 9.2101,
+          "logit_diff_retained_pct": 102.36,
+          "top1_flip_pct": 6.38,
+          "kl_mean_nats": 0.05489
+        },
+        "ioi": {
+          "n": 64,
+          "acc_pct": 98.44,
+          "mean_logit_diff": 8.2988,
+          "logit_diff_retained_pct": 104.0,
+          "top1_flip_pct": 21.88,
+          "kl_mean_nats": 0.64807
+        },
+        "arithmetic": {
+          "n": 42,
+          "acc_pct": 100.0,
+          "mean_logit_diff": 5.7679,
+          "logit_diff_retained_pct": 83.32,
+          "top1_flip_pct": 4.76,
+          "kl_mean_nats": 0.20756
+        }
+      }
+    },
+    {
+      "name": "int4_g128",
+      "label": "INT4 (g128)",
+      "bits_effective": 4.125,
+      "include_lm_head": false,
+      "elapsed_sec": 12.26,
+      "weight_error": {
+        "mean_rel_rmse": 0.121069,
+        "max_abs_err": 0.087891,
+        "per_layer_rel_rmse": {
+          "0": 0.120657,
+          "1": 0.120391,
+          "2": 0.125006,
+          "3": 0.121765,
+          "4": 0.121675,
+          "5": 0.121189,
+          "6": 0.121128,
+          "7": 0.120476,
+          "8": 0.120033,
+          "9": 0.121703,
+          "10": 0.120764,
+          "11": 0.120802,
+          "12": 0.121235,
+          "13": 0.121982,
+          "14": 0.12149,
+          "15": 0.122029,
+          "16": 0.121652,
+          "17": 0.12179,
+          "18": 0.121675,
+          "19": 0.122378,
+          "20": 0.122072,
+          "21": 0.122105,
+          "22": 0.12306,
+          "23": 0.122335,
+          "24": 0.122101,
+          "25": 0.12039,
+          "26": 0.120359,
+          "27": 0.12038,
+          "28": 0.119832,
+          "29": 0.12039,
+          "30": 0.120058,
+          "31": 0.120237,
+          "32": 0.120557,
+          "33": 0.120908,
+          "34": 0.120872,
+          "35": 0.121036
+        },
+        "by_proj": {
+          "down_proj": 0.124798,
+          "gate_proj": 0.119951,
+          "k_proj": 0.122076,
+          "o_proj": 0.11899,
+          "q_proj": 0.12143,
+          "up_proj": 0.119775,
+          "v_proj": 0.122024
+        }
+      },
+      "wikitext2": {
+        "tokens": 12240,
+        "ppl": 27.6414,
+        "top1_flip_pct": 19.248,
+        "high_conf_flip_pct": 3.508,
+        "high_conf_tokens": 4817,
+        "top5_overlap_pct": 78.673,
+        "kl_mean_nats": 0.25422,
+        "kl_p95_nats": 0.96062,
+        "sample_flips": [
+          {
+            "context": " television and theatre actor . He had a guest @-",
+            "bf16_tok": "@",
+            "bf16_prob": 0.693,
+            "quant_tok": "role",
+            "quant_prob": 0.455,
+            "kl_nats": 0.8347
+          },
+          {
+            "context": "000 . This was followed by a starring role",
+            "bf16_tok": " in",
+            "bf16_prob": 0.716,
+            "quant_tok": " on",
+            "quant_prob": 0.642,
+            "kl_nats": 0.2988
+          },
+          {
+            "context": " had a guest role in the television series Judge John De",
+            "bf16_tok": "ed",
+            "bf16_prob": 0.846,
+            "quant_tok": "L",
+            "quant_prob": 0.534,
+            "kl_nats": 1.8373
+          },
+          {
+            "context": "005 theatre productions of the Philip Ridley play Mercury",
+            "bf16_tok": " and",
+            "bf16_prob": 0.774,
+            "quant_tok": " ,",
+            "quant_prob": 0.395,
+            "kl_nats": 1.1007
+          },
+          {
+            "context": " performed at the Drum Theatre in Plymouth and the Menier",
+            "bf16_tok": " Chocolate",
+            "bf16_prob": 0.948,
+            "quant_tok": " The",
+            "quant_prob": 0.634,
+            "kl_nats": 3.7989
+          },
+          {
+            "context": " at the Drum Theatre in Plymouth and the Menier Chocolate",
+            "bf16_tok": " House",
+            "bf16_prob": 0.938,
+            "quant_tok": " Factory",
+            "quant_prob": 0.978,
+            "kl_nats": 4.2955
+          },
+          {
+            "context": " . How to Curse was performed at Bush Theatre in the",
+            "bf16_tok": " UK",
+            "bf16_prob": 0.818,
+            "quant_tok": " ",
+            "quant_prob": 0.362,
+            "kl_nats": 1.2089
+          },
+          {
+            "context": " Bush Theatre in the London Borough of Hammersmith and",
+            "bf16_tok": " Ful",
+            "bf16_prob": 0.979,
+            "quant_tok": " West",
+            "quant_prob": 0.501,
+            "kl_nats": 0.7193
+          }
+        ],
+        "delta_ppl_pct": 22.241
+      },
+      "tasks": {
+        "factual": {
+          "n": 47,
+          "acc_pct": 97.87,
+          "mean_logit_diff": 8.7294,
+          "logit_diff_retained_pct": 97.02,
+          "top1_flip_pct": 6.38,
+          "kl_mean_nats": 0.1232
+        },
+        "ioi": {
+          "n": 64,
+          "acc_pct": 100.0,
+          "mean_logit_diff": 6.8047,
+          "logit_diff_retained_pct": 85.27,
+          "top1_flip_pct": 26.56,
+          "kl_mean_nats": 0.36739
+        },
+        "arithmetic": {
+          "n": 42,
+          "acc_pct": 100.0,
+          "mean_logit_diff": 6.5074,
+          "logit_diff_retained_pct": 94.0,
+          "top1_flip_pct": 14.29,
+          "kl_mean_nats": 0.37661
+        }
+      }
+    },
+    {
+      "name": "int4_g128_lmhead",
+      "label": "INT4 (g128 + lm_head)",
+      "bits_effective": 4.125,
+      "include_lm_head": true,
+      "elapsed_sec": 12.34,
+      "weight_error": {
+        "mean_rel_rmse": 0.120794,
+        "max_abs_err": 0.087891,
+        "per_layer_rel_rmse": {
+          "0": 0.120657,
+          "1": 0.120391,
+          "2": 0.125006,
+          "3": 0.121765,
+          "4": 0.121675,
+          "5": 0.121189,
+          "6": 0.121128,
+          "7": 0.120476,
+          "8": 0.120033,
+          "9": 0.121703,
+          "10": 0.120764,
+          "11": 0.120802,
+          "12": 0.121235,
+          "13": 0.121982,
+          "14": 0.12149,
+          "15": 0.122029,
+          "16": 0.121652,
+          "17": 0.12179,
+          "18": 0.121675,
+          "19": 0.122378,
+          "20": 0.122072,
+          "21": 0.122105,
+          "22": 0.12306,
+          "23": 0.122335,
+          "24": 0.122101,
+          "25": 0.12039,
+          "26": 0.120359,
+          "27": 0.12038,
+          "28": 0.119832,
+          "29": 0.12039,
+          "30": 0.120058,
+          "31": 0.120237,
+          "32": 0.120557,
+          "33": 0.120908,
+          "34": 0.120872,
+          "35": 0.121036
+        },
+        "by_proj": {
+          "down_proj": 0.124798,
+          "gate_proj": 0.119951,
+          "k_proj": 0.122076,
+          "lm_head": 0.117814,
+          "o_proj": 0.11899,
+          "q_proj": 0.12143,
+          "up_proj": 0.119775,
+          "v_proj": 0.122024
+        }
+      },
+      "wikitext2": {
+        "tokens": 12240,
+        "ppl": 27.7527,
+        "top1_flip_pct": 21.405,
+        "high_conf_flip_pct": 3.674,
+        "high_conf_tokens": 4817,
+        "top5_overlap_pct": 77.404,
+        "kl_mean_nats": 0.27669,
+        "kl_p95_nats": 1.01135,
+        "sample_flips": [
+          {
+            "context": " television and theatre actor . He had a guest @-",
+            "bf16_tok": "@",
+            "bf16_prob": 0.693,
+            "quant_tok": "role",
+            "quant_prob": 0.521,
+            "kl_nats": 0.9526
+          },
+          {
+            "context": "000 . This was followed by a starring role",
+            "bf16_tok": " in",
+            "bf16_prob": 0.716,
+            "quant_tok": " on",
+            "quant_prob": 0.582,
+            "kl_nats": 0.2116
+          },
+          {
+            "context": " had a guest role in the television series Judge John De",
+            "bf16_tok": "ed",
+            "bf16_prob": 0.846,
+            "quant_tok": "L",
+            "quant_prob": 0.631,
+            "kl_nats": 2.2204
+          },
+          {
+            "context": "005 theatre productions of the Philip Ridley play Mercury",
+            "bf16_tok": " and",
+            "bf16_prob": 0.774,
+            "quant_tok": " ,",
+            "quant_prob": 0.47,
+            "kl_nats": 1.6177
+          },
+          {
+            "context": " performed at the Drum Theatre in Plymouth and the Menier",
+            "bf16_tok": " Chocolate",
+            "bf16_prob": 0.948,
+            "quant_tok": " The",
+            "quant_prob": 0.57,
+            "kl_nats": 3.9543
+          },
+          {
+            "context": " at the Drum Theatre in Plymouth and the Menier Chocolate",
+            "bf16_tok": " House",
+            "bf16_prob": 0.938,
+            "quant_tok": " Factory",
+            "quant_prob": 0.982,
+            "kl_nats": 5.3537
+          },
+          {
+            "context": " alongside Whishaw in the play Citizenship written by Mark",
+            "bf16_tok": " H",
+            "bf16_prob": 0.719,
+            "quant_tok": " Raven",
+            "quant_prob": 0.494,
+            "kl_nats": 1.1746
+          },
+          {
+            "context": " Whishaw in the play Citizenship written by Mark Raven",
+            "bf16_tok": "hill",
+            "bf16_prob": 0.806,
+            "quant_tok": "hall",
+            "quant_prob": 0.332,
+            "kl_nats": 1.2233
+          }
+        ],
+        "delta_ppl_pct": 22.733
+      },
+      "tasks": {
+        "factual": {
+          "n": 47,
+          "acc_pct": 97.87,
+          "mean_logit_diff": 8.7586,
+          "logit_diff_retained_pct": 97.35,
+          "top1_flip_pct": 6.38,
+          "kl_mean_nats": 0.12248
+        },
+        "ioi": {
+          "n": 64,
+          "acc_pct": 100.0,
+          "mean_logit_diff": 6.6973,
+          "logit_diff_retained_pct": 83.93,
+          "top1_flip_pct": 25.0,
+          "kl_mean_nats": 0.38345
+        },
+        "arithmetic": {
+          "n": 42,
+          "acc_pct": 100.0,
+          "mean_logit_diff": 6.3854,
+          "logit_diff_retained_pct": 92.24,
+          "top1_flip_pct": 14.29,
+          "kl_mean_nats": 0.40741
+        }
+      }
+    },
+    {
+      "name": "int4_pc",
+      "label": "INT4 (per-ch)",
+      "bits_effective": 4.0,
+      "include_lm_head": false,
+      "elapsed_sec": 12.22,
+      "weight_error": {
+        "mean_rel_rmse": 0.183115,
+        "max_abs_err": 0.088379,
+        "per_layer_rel_rmse": {
+          "0": 0.175917,
+          "1": 0.181122,
+          "2": 0.184441,
+          "3": 0.182931,
+          "4": 0.182957,
+          "5": 0.184182,
+          "6": 0.187083,
+          "7": 0.180418,
+          "8": 0.17532,
+          "9": 0.185292,
+          "10": 0.179153,
+          "11": 0.179932,
+          "12": 0.185021,
+          "13": 0.18507,
+          "14": 0.183178,
+          "15": 0.183046,
+          "16": 0.181373,
+          "17": 0.182992,
+          "18": 0.183563,
+          "19": 0.189088,
+          "20": 0.184793,
+          "21": 0.18687,
+          "22": 0.194168,
+          "23": 0.191305,
+          "24": 0.193187,
+          "25": 0.178062,
+          "26": 0.177883,
+          "27": 0.178403,
+          "28": 0.177739,
+          "29": 0.180538,
+          "30": 0.1822,
+          "31": 0.180739,
+          "32": 0.183547,
+          "33": 0.183522,
+          "34": 0.185695,
+          "35": 0.185348
+        },
+        "by_proj": {
+          "down_proj": 0.210259,
+          "gate_proj": 0.172773,
+          "k_proj": 0.188284,
+          "o_proj": 0.189231,
+          "q_proj": 0.1777,
+          "up_proj": 0.166605,
+          "v_proj": 0.177719
+        }
+      },
+      "wikitext2": {
+        "tokens": 12240,
+        "ppl": 41.8878,
+        "top1_flip_pct": 32.149,
+        "high_conf_flip_pct": 11.812,
+        "high_conf_tokens": 4817,
+        "top5_overlap_pct": 65.142,
+        "kl_mean_nats": 0.68992,
+        "kl_p95_nats": 2.81053,
+        "sample_flips": [
+          {
+            "context": " = \n\n\n Robert Boulter is an English film ,",
+            "bf16_tok": " television",
+            "bf16_prob": 0.765,
+            "quant_tok": " ",
+            "quant_prob": 0.329,
+            "kl_nats": 1.4648
+          },
+          {
+            "context": " , television and theatre actor . He had a guest @",
+            "bf16_tok": " role",
+            "bf16_prob": 0.789,
+            "quant_tok": " ",
+            "quant_prob": 0.222,
+            "kl_nats": 1.9626
+          },
+          {
+            "context": " television and theatre actor . He had a guest @-",
+            "bf16_tok": "@",
+            "bf16_prob": 0.693,
+            "quant_tok": " ",
+            "quant_prob": 0.132,
+            "kl_nats": 1.6717
+          },
+          {
+            "context": "-@ starring role on the television series The Bill in",
+            "bf16_tok": " ",
+            "bf16_prob": 0.796,
+            "quant_tok": " the",
+            "quant_prob": 0.585,
+            "kl_nats": 0.327
+          },
+          {
+            "context": " He had a guest role in the television series Judge John",
+            "bf16_tok": " De",
+            "bf16_prob": 0.896,
+            "quant_tok": " ",
+            "quant_prob": 0.23,
+            "kl_nats": 7.3519
+          },
+          {
+            "context": " had a guest role in the television series Judge John De",
+            "bf16_tok": "ed",
+            "bf16_prob": 0.846,
+            "quant_tok": "bra",
+            "quant_prob": 0.509,
+            "kl_nats": 3.6946
+          },
+          {
+            "context": " in the episode \" Teddy 's Story \" of the",
+            "bf16_tok": " television",
+            "bf16_prob": 0.697,
+            "quant_tok": " series",
+            "quant_prob": 0.846,
+            "kl_nats": 2.036
+          },
+          {
+            "context": " Long Firm ; he starred alongside actors Mark Strong and Derek",
+            "bf16_tok": " Jac",
+            "bf16_prob": 0.983,
+            "quant_tok": " ",
+            "quant_prob": 0.192,
+            "kl_nats": 5.4255
+          }
+        ],
+        "delta_ppl_pct": 85.244
+      },
+      "tasks": {
+        "factual": {
+          "n": 47,
+          "acc_pct": 97.87,
+          "mean_logit_diff": 8.6941,
+          "logit_diff_retained_pct": 96.63,
+          "top1_flip_pct": 23.4,
+          "kl_mean_nats": 0.55107
+        },
+        "ioi": {
+          "n": 64,
+          "acc_pct": 98.44,
+          "mean_logit_diff": 6.9587,
+          "logit_diff_retained_pct": 87.2,
+          "top1_flip_pct": 40.62,
+          "kl_mean_nats": 0.9629
+        },
+        "arithmetic": {
+          "n": 42,
+          "acc_pct": 95.24,
+          "mean_logit_diff": 5.8824,
+          "logit_diff_retained_pct": 84.97,
+          "top1_flip_pct": 21.43,
+          "kl_mean_nats": 0.85032
+        }
+      }
+    },
+    {
+      "name": "noise_matched_int4_g128",
+      "label": "Gaussian noise (=INT4 g128 MSE)",
+      "bits_effective": 16.0,
+      "include_lm_head": false,
+      "elapsed_sec": 12.5,
+      "weight_error": {
+        "mean_rel_rmse": 0.121081,
+        "max_abs_err": 0.022217,
+        "per_layer_rel_rmse": {
+          "0": 0.120681,
+          "1": 0.120395,
+          "2": 0.125005,
+          "3": 0.121763,
+          "4": 0.12169,
+          "5": 0.121201,
+          "6": 0.121133,
+          "7": 0.120486,
+          "8": 0.120049,
+          "9": 0.121723,
+          "10": 0.120776,
+          "11": 0.1208,
+          "12": 0.121252,
+          "13": 0.121982,
+          "14": 0.121496,
+          "15": 0.122049,
+          "16": 0.121677,
+          "17": 0.121796,
+          "18": 0.121673,
+          "19": 0.122381,
+          "20": 0.122075,
+          "21": 0.122106,
+          "22": 0.123062,
+          "23": 0.122353,
+          "24": 0.122106,
+          "25": 0.12041,
+          "26": 0.120381,
+          "27": 0.120413,
+          "28": 0.119835,
+          "29": 0.120431,
+          "30": 0.120069,
+          "31": 0.120248,
+          "32": 0.120567,
+          "33": 0.120907,
+          "34": 0.120873,
+          "35": 0.121058
+        },
+        "by_proj": {
+          "down_proj": 0.124802,
+          "gate_proj": 0.119967,
+          "k_proj": 0.122087,
+          "o_proj": 0.119009,
+          "q_proj": 0.12144,
+          "up_proj": 0.119789,
+          "v_proj": 0.122026
+        }
+      },
+      "wikitext2": {
+        "tokens": 12240,
+        "ppl": 31.6399,
+        "top1_flip_pct": 22.574,
+        "high_conf_flip_pct": 4.567,
+        "high_conf_tokens": 4817,
+        "top5_overlap_pct": 75.832,
+        "kl_mean_nats": 0.32627,
+        "kl_p95_nats": 1.25155,
+        "sample_flips": [
+          {
+            "context": " The Bill in 2000 . This was",
+            "bf16_tok": " his",
+            "bf16_prob": 0.774,
+            "quant_tok": " followed",
+            "quant_prob": 0.483,
+            "kl_nats": 0.4824
+          },
+          {
+            "context": " He had a guest role in the television series Judge John",
+            "bf16_tok": " De",
+            "bf16_prob": 0.896,
+            "quant_tok": " Parker",
+            "quant_prob": 0.68,
+            "kl_nats": 8.8733
+          },
+          {
+            "context": " had a guest role in the television series Judge John De",
+            "bf16_tok": "ed",
+            "bf16_prob": 0.846,
+            "quant_tok": "utch",
+            "quant_prob": 0.249,
+            "kl_nats": 1.6733
+          },
+          {
+            "context": " In 2004 Boulter landed a",
+            "bf16_tok": " role",
+            "bf16_prob": 0.723,
+            "quant_tok": " starring",
+            "quant_prob": 0.552,
+            "kl_nats": 0.6549
+          },
+          {
+            "context": " in London . He was directed by John Tiffany and starred",
+            "bf16_tok": " with",
+            "bf16_prob": 0.721,
+            "quant_tok": " alongside",
+            "quant_prob": 0.957,
+            "kl_nats": 1.7456
+          },
+          {
+            "context": "06 , Boulter starred alongside Whishaw",
+            "bf16_tok": " in",
+            "bf16_prob": 0.848,
+            "quant_tok": " and",
+            "quant_prob": 0.918,
+            "kl_nats": 1.7956
+          },
+          {
+            "context": " alongside Whishaw in the play Citizenship written by Mark",
+            "bf16_tok": " H",
+            "bf16_prob": 0.719,
+            "quant_tok": " Raven",
+            "quant_prob": 0.531,
+            "kl_nats": 1.6714
+          },
+          {
+            "context": "hill . He appeared on a 2006",
+            "bf16_tok": " episode",
+            "bf16_prob": 0.878,
+            "quant_tok": " BBC",
+            "quant_prob": 0.318,
+            "kl_nats": 2.4889
+          }
+        ],
+        "delta_ppl_pct": 39.924
+      },
+      "tasks": {
+        "factual": {
+          "n": 47,
+          "acc_pct": 95.74,
+          "mean_logit_diff": 8.2979,
+          "logit_diff_retained_pct": 92.23,
+          "top1_flip_pct": 12.77,
+          "kl_mean_nats": 0.33307
+        },
+        "ioi": {
+          "n": 64,
+          "acc_pct": 100.0,
+          "mean_logit_diff": 6.9248,
+          "logit_diff_retained_pct": 86.78,
+          "top1_flip_pct": 32.81,
+          "kl_mean_nats": 0.47904
+        },
+        "arithmetic": {
+          "n": 42,
+          "acc_pct": 97.62,
+          "mean_logit_diff": 5.0893,
+          "logit_diff_retained_pct": 73.52,
+          "top1_flip_pct": 14.29,
+          "kl_mean_nats": 0.2421
+        }
+      }
+    }
+  ]
+}
