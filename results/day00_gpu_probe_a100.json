@@ -1,0 +1,51 @@
+{
+  "timestamp_utc": "2026-12-21T17:14:38.620174+00:00",
+  "python": "3.13.18",
+  "torch": "2.14.1+cu130",
+  "cuda_version": "13.0",
+  "cuda_available": true,
+  "gpu": {
+    "name": "NVIDIA A100-SXM4-80GB",
+    "vram_gb": 79.25,
+    "compute_capability": "sm_80",
+    "sm_count": 108,
+    "bf16_supported": true,
+    "fp8_hw_capable": false,
+    "nvfp4_hw_capable": false,
+    "arch_note": "Ampere (A100) — native BF16/TF32, emulated FP8"
+  },
+  "benchmarks": {
+    "hbm_bandwidth": {
+      "median_ms": 0.627,
+      "effective_gb_s": 1713.4
+    },
+    "bf16_gemm": {
+      "shape": [4096, 4096, 4096],
+      "median_ms": 0.55,
+      "tflops": 249.9,
+      "max_abs_err_vs_fp32": 0.000461,
+      "rel_rmse_vs_fp32": 0.002871
+    },
+    "fp8_gemm": {
+      "supported": false,
+      "reason": "Compute capability sm_80 < sm_89 (Ada/Hopper/Blackwell required)"
+    }
+  },
+  "packages": {
+    "transformers": "5.24.1",
+    "accelerate": "1.16.0",
+    "bitsandbytes": null,
+    "torchao": "0.10.0",
+    "triton": "3.8.0",
+    "datasets": "5.0.1",
+    "circuit-tracer": null,
+    "nnsight": null
+  },
+  "hf_probe": {
+    "ok": true,
+    "model_id": "Qwen/Qwen3-0.6B",
+    "num_hidden_layers": 28,
+    "hidden_size": 1024,
+    "elapsed_sec": 4.16
+  }
+}
