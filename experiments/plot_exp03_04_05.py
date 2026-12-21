@@ -105,7 +105,7 @@ def plot_phase4() -> None:
     ax2.invert_yaxis()
     ax2.set_xlabel("Mean Layer Cosine Similarity vs BF16")
     ax2.set_title("Which Behavioral Directions Rotate Most?", pad=10)
-    ax2.legend(loc="lower left", frameon=True, fontsize=8.8)
+    ax2.legend(loc="upper left", frameon=True, fontsize=8.8)
 
     fig.suptitle(
         f"Phase 4: Does Quantization Rotate Safety, Truthfulness & Sycophancy Directions? ({d['model_id']})",
@@ -127,54 +127,68 @@ def plot_phase5() -> None:
     apply_dark_style()
     d = json.loads(p.read_text())
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16.5, 5.8))
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(19.0, 5.8))
 
-    # Left: Surgical Mixed-Precision Rescue on RTN INT4 g128 (KL Divergence vs % BF16 Budget)
     sdata = d["surgical_mixed_precision"]["int4_g128"]
     budgets = [0, 2, 5, 10, 15]
     base_kl = sdata["baseline_0pct"]["kl_mean_nats"]
-    for strat, label, color, marker, ls in [
-        ("causal_circuit", "Causal-Circuit Guided (Phase 2)", "#3fb950", "o", "-"),
-        ("act_outlier", "Activation-Outlier Top-K", "#39c5cf", "s", "-"),
+    base_ld = sdata["baseline_0pct"]["mean_task_ld_retained_pct"]
+
+    strats = [
+        ("causal_circuit", "Causal-Circuit Top-K (Phase 2)", "#3fb950", "o", "-"),
+        ("act_outlier", "Activation-Outlier Top-K (down_proj)", "#39c5cf", "s", "-"),
         ("weight_mse", "Weight-MSE Top-K", "#d29922", "^", "--"),
         ("random", "Random Modules Control (3 seeds)", "#8b949e", "x", ":"),
-    ]:
+    ]
+
+    # Panel 1: General WikiText-2 KL rescue
+    for strat, label, color, marker, ls in strats:
         ys = [base_kl] + [sdata[strat][f"{b}pct"]["kl_mean_nats"] for b in budgets[1:]]
         ax1.plot(budgets, ys, marker=marker, color=color, linestyle=ls, linewidth=2.2, markersize=7, label=label)
     ax1.set_xticks(budgets)
     ax1.set_xticklabels([f"{b}%" for b in budgets])
-    ax1.set_xlabel("% of Linear Modules Kept in BF16 (Rest in INT4 g128)")
-    ax1.set_ylabel("Mean KL(P_BF16 || P_quant) [nats] (lower = better)")
-    ax1.set_title("Surgical Mixed-Precision Rescue Frontier", pad=10)
-    ax1.legend(frameon=True, fontsize=8.8)
+    ax1.set_xlabel("% Linear Modules Kept in BF16")
+    ax1.set_ylabel("WikiText-2 Mean KL [nats] (lower = better)")
+    ax1.set_title("General Language KL: Outlier down_proj Wins (-33%)", pad=10)
+    ax1.legend(frameon=True, fontsize=8.0, loc="lower left")
 
-    # Right: KV-Cache Quantization NIAH Logit Margin across Context Length (512 -> 4096)
+    # Panel 2: Targeted 5-Task Causal Margin rescue (Double Dissociation!)
+    ax2.axhline(100.0, color=PALETTE["muted"], linestyle=":", linewidth=1.1)
+    for strat, label, color, marker, ls in strats:
+        ys = [base_ld] + [sdata[strat][f"{b}pct"]["mean_task_ld_retained_pct"] for b in budgets[1:]]
+        ax2.plot(budgets, ys, marker=marker, color=color, linestyle=ls, linewidth=2.2, markersize=7, label=label)
+    ax2.set_xticks(budgets)
+    ax2.set_xticklabels([f"{b}%" for b in budgets])
+    ax2.set_xlabel("% Linear Modules Kept in BF16")
+    ax2.set_ylabel("Mean 5-Task Logit Diff Retained (%)")
+    ax2.set_title("Targeted Circuit Margin: Causal Map Hits 99.9%", pad=10)
+
+    # Panel 3: KV-Cache Quantization PPL@2K — 6.8x Rescue from 4 Attention-Sink Tokens (0.2% of KV!)
     kv = d["kv_cache_quantization"]
-    ctxs = [512, 1024, 2048, 4096]
-    for mname, label, color, marker, ls in [
-        ("bf16", "BF16 KV (ref)", "#e6edf3", "o", "-"),
-        ("fp8_kv", "FP8 KV", "#3fb950", "s", "-"),
-        ("int4_kivi_sink4", "INT4 KIVI + Sink4", "#39c5cf", "D", "-"),
-        ("int4_kivi_raw", "INT4 KIVI (no sink)", "#d29922", "^", "--"),
-        ("int4_token_raw", "INT4 Per-Token (raw)", "#f85149", "v", "--"),
-        ("int2_kivi_sink4", "INT2 KIVI + Sink4", "#bc8cff", "P", "-"),
-        ("int2_kivi_raw", "INT2 KIVI (no sink)", "#ff7b72", "X", ":"),
-    ]:
-        if mname not in kv:
-            continue
-        ys = [kv[mname]["niah"][str(c)]["mean_logit_diff"] for c in ctxs]
-        ax2.plot(ctxs, ys, marker=marker, color=color, linestyle=ls, linewidth=2.1, markersize=6.5, label=label)
-    ax2.axhline(0.0, color=PALETTE["muted"], linestyle=":", linewidth=1.0)
-    ax2.set_xscale("log", base=2)
-    ax2.set_xticks(ctxs)
-    ax2.set_xticklabels([str(c) for c in ctxs])
-    ax2.set_xlabel("Context Length (Tokens)")
-    ax2.set_ylabel("Needle-in-a-Haystack Retrieval Logit Margin")
-    ax2.set_title("KV-Cache Quantization & Attention-Sink Protection", pad=10)
-    ax2.legend(frameon=True, fontsize=8.2, loc="lower left")
+    kv_order = [
+        ("bf16", "BF16 KV", "#58a6ff"),
+        ("fp8_kv", "FP8 KV", "#3fb950"),
+        ("int4_kivi_sink4", "INT4 KIVI\n+4 Sinks", "#39c5cf"),
+        ("int4_kivi_raw", "INT4 KIVI\n(raw)", "#d29922"),
+        ("int4_token_raw", "INT4 Tok\n(raw)", "#f0883e"),
+        ("int2_kivi_sink4", "INT2 KIVI\n+4 Sinks", "#bc8cff"),
+        ("int2_kivi_raw", "INT2 KIVI\n(raw)", "#f85149"),
+    ]
+    x = np.arange(len(kv_order))
+    ppls = [kv[k]["ppl_2048"] for k, _, _ in kv_order]
+    colors = [c for _, _, c in kv_order]
+    bars = ax3.bar(x, ppls, color=colors, alpha=0.9)
+    ax3.set_yscale("log")
+    ax3.set_ylim(10, 220)
+    for b, val in zip(bars, ppls):
+        ax3.text(b.get_x() + b.get_width() / 2, val * 1.07, f"{val:.1f}", ha="center", va="bottom", fontsize=8.5, fontweight="bold", color=PALETTE["text"])
+    ax3.set_xticks(x)
+    ax3.set_xticklabels([lbl for _, lbl, _ in kv_order], fontsize=8.2)
+    ax3.set_ylabel("WikiText-2 PPL @ 2048 Tokens (log scale)")
+    ax3.set_title("KV-Cache: 4 Sink Tokens (0.2%) Cut 2-Bit PPL 6.8×", pad=10)
 
     fig.suptitle(
-        f"Phase 5: Surgical Mixed-Precision Rescue & Long-Context KV-Cache Quantization ({d['model_id']})",
+        f"Phase 5: Surgical Mixed-Precision Double Dissociation & Attention-Sink KV Rescue ({d['model_id']})",
         fontsize=14,
         fontweight="bold",
         y=0.985,
