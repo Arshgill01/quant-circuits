@@ -66,8 +66,10 @@ def plot_scaling_laws() -> Path:
         ax_kl.plot(x_vals, ys_kl, **kw)
         ax_task.plot(x_vals, ys_ld, **kw)
 
+    from matplotlib.ticker import NullFormatter
     for ax in axes.flat:
         ax.set_xscale("log")
+        ax.xaxis.set_minor_formatter(NullFormatter())
         ax.set_xticks(x_vals)
         ax.set_xticklabels(x_labels, fontsize=10)
         ax.set_xlabel("Model Scale (Qwen3 Parameters)", fontsize=10)
