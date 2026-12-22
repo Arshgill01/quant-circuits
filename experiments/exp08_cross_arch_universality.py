@@ -177,8 +177,10 @@ def format_chat(tokenizer, text: str) -> str:
 
 def load_wikitext_chunks(tokenizer, split: str, num_chunks: int, seq_len: int) -> torch.Tensor:
     ds = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split=split)
+    bos = tokenizer.bos_token_id
+    chunk_body = seq_len - 1 if bos is not None else seq_len
     ids: list[int] = []
-    needed = num_chunks * seq_len
+    needed = num_chunks * chunk_body
     for row in ds:
         txt = row["text"].strip()
         if not txt:
@@ -186,7 +188,11 @@ def load_wikitext_chunks(tokenizer, split: str, num_chunks: int, seq_len: int) -
         ids.extend(tokenizer.encode(txt + "\n\n", add_special_tokens=False))
         if len(ids) >= needed:
             break
-    return torch.tensor(ids[:needed], dtype=torch.long).view(num_chunks, seq_len)
+    body = torch.tensor(ids[:needed], dtype=torch.long).view(num_chunks, chunk_body)
+    if bos is not None:
+        bos_col = torch.full((num_chunks, 1), bos, dtype=torch.long)
+        return torch.cat([bos_col, body], dim=1)
+    return body
 
 
 @torch.no_grad()
@@ -253,7 +259,9 @@ def eval_boomerang(model, norm, lm_head, n_layers: int, chunks: torch.Tensor, re
         ref_h, ref_lp = [], []
         for l in range(1, n_layers + 1):
             ref_h.append(hs[l].float().to(torch.float16).cpu())
-            ll = lm_head(norm(hs[l])).float()
+            # HF transformers already applies final norm to hidden_states[-1]
+            h_normed = hs[l] if l == n_layers else norm(hs[l])
+            ll = lm_head(h_normed).float()
             ref_lp.append(F.log_softmax(ll, dim=-1).to(torch.float16).cpu())
         return {
             "rel_l2_by_layer": [0.0] * n_layers,
@@ -273,7 +281,8 @@ def eval_boomerang(model, norm, lm_head, n_layers: int, chunks: torch.Tensor, re
         rh = ref_lens["h"][l - 1].to(device=device, dtype=torch.float32)
         rel_l2s.append(round(float(((h - rh).pow(2).sum().sqrt() / rh.pow(2).sum().sqrt().clamp(min=1e-12)).item()), 5))
 
-        ll = lm_head(norm(hs[l])).float()
+        h_normed = hs[l] if l == n_layers else norm(hs[l])
+        ll = lm_head(h_normed).float()
         lp = F.log_softmax(ll, dim=-1)
         rlp = ref_lens["lp"][l - 1].to(device=device, dtype=torch.float32)
         kls.append(round(float((rlp.exp() * (rlp - lp)).sum(dim=-1).clamp(min=0.0).mean().item()), 5))
