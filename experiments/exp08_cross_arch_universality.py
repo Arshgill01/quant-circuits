@@ -149,9 +149,16 @@ def load_lm(model_id: str):
         model = AutoModelForImageTextToText.from_pretrained(model_id, dtype=torch.bfloat16, device_map="cuda")
     model.eval()
 
-    # Unwrap multimodal wrapper (e.g. Gemma3ForConditionalGeneration -> language_model)
-    lm = model.language_model if hasattr(model, "language_model") else model
-    inner = lm.model if hasattr(lm, "model") else lm
+    # Unwrap multimodal wrapper (e.g. Gemma3ForConditionalGeneration -> model.model.language_model)
+    if hasattr(model, "language_model"):
+        lm = model.language_model
+        inner = lm.model if hasattr(lm, "model") else lm
+    elif hasattr(model, "model") and hasattr(model.model, "language_model"):
+        lm = model.model.language_model
+        inner = lm
+    else:
+        lm = model
+        inner = lm.model if hasattr(lm, "model") else lm
     layers = inner.layers
     norm = inner.norm
     lm_head = lm.lm_head if hasattr(lm, "lm_head") else model.lm_head
@@ -405,10 +412,11 @@ def run_single_architecture(slug: str) -> dict:
     n_layers = len(layers)
     print(f"  Loaded {model_id}: {n_layers} layers, hidden={norm.weight.shape[0]}")
 
-    # Strictly quantize only the language model layers (skip any vision tower / projector if multimodal)
+    # Strictly quantize only the language model transformer block layers (skip vision tower / projector / lm_head)
+    lm_layer_ids = {id(m) for layer in layers for m in layer.modules() if isinstance(m, nn.Linear)}
     non_lm_mods = {
         name for name, mod in full_model.named_modules()
-        if isinstance(mod, nn.Linear) and ("vision" in name or "multi_modal" in name or "projector" in name or name.endswith("lm_head"))
+        if isinstance(mod, nn.Linear) and id(mod) not in lm_layer_ids
     }
     snap = snapshot_linear_weights(full_model, to_cpu=True)
 
