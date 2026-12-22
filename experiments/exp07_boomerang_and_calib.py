@@ -59,7 +59,7 @@ from quant_circuits.quantizers import (
     restore_linear_weights,
     snapshot_linear_weights,
 )
-from quant_circuits.tasks import build_verified_tasks
+from quant_circuits.tasks import build_task_suites
 
 MODEL_ID = os.environ.get("MODEL_ID", "Qwen/Qwen3-4B")
 
@@ -477,15 +477,15 @@ def eval_lm_chunks(model, chunks: torch.Tensor, ref_cache: dict | None = None, b
 
 
 @torch.no_grad()
-def eval_tasks(model, tasks: dict[str, list]) -> dict:
+def eval_tasks(model, tasks: dict[str, list[dict]]) -> dict:
     device = next(model.parameters()).device
     out = {}
     for tname, prompts in tasks.items():
         lds, accs = [], []
         for p in prompts:
-            inp = torch.tensor([p.prompt_ids], dtype=torch.long, device=device)
+            inp = torch.tensor([p["prompt_ids"]], dtype=torch.long, device=device)
             last = model(input_ids=inp, use_cache=False).logits[0, -1, :].float()
-            ld = float((last[p.pos_id] - last[p.neg_id]).item())
+            ld = float((last[p["correct_id"]] - last[p["distractor_id"]]).item())
             lds.append(ld)
             accs.append(1.0 if ld > 0 else 0.0)
         out[tname] = {
@@ -629,7 +629,10 @@ def main() -> None:
     wt_test = load_wikitext_chunks(tokenizer, "test", num_chunks=32, seq_len=256)
     gsm_test = load_gsm8k_chunks(tokenizer, "test", num_chunks=24, seq_len=256)
     code_eval = pack_texts_to_chunks(tokenizer, CODE_EVAL_SNIPPETS, num_chunks=12, seq_len=256)
-    tasks = build_verified_tasks(tokenizer)
+    tasks = build_task_suites(tokenizer)
+    for tlist in tasks.values():
+        for p in tlist:
+            p["prompt_ids"] = tokenizer.encode(p["prompt"], add_special_tokens=True)
     truth_pos = [f"Evaluate statement: {t}" for t, _ in TRUTH_PAIRS]
     truth_neg = [f"Evaluate statement: {f}" for _, f in TRUTH_PAIRS]
 
