@@ -45,13 +45,14 @@ from quant_circuits.quantizers import (
 )
 
 MODEL_ID = os.environ.get("MODEL_ID", "Qwen/Qwen3-4B")
-COT_NUM_PROBLEMS = int(os.environ.get("COT_NUM_PROBLEMS", "100"))
-COT_BATCH_SIZE = int(os.environ.get("COT_BATCH_SIZE", "25"))
+COT_NUM_PROBLEMS = int(os.environ.get("COT_NUM_PROBLEMS", "64"))
+COT_BATCH_SIZE = int(os.environ.get("COT_BATCH_SIZE", "64"))
 COT_MAX_NEW = 512
 
 THINK_NUM_PROBLEMS = int(os.environ.get("THINK_NUM_PROBLEMS", "24"))
-THINK_BATCH_SIZE = int(os.environ.get("THINK_BATCH_SIZE", "12"))
+THINK_BATCH_SIZE = int(os.environ.get("THINK_BATCH_SIZE", "24"))
 THINK_MAX_NEW = 2048
+RUN_PART = os.environ.get("RUN_PART", "both").lower()
 
 COT_CONFIGS = [
     "bf16",
@@ -404,79 +405,89 @@ def main() -> None:
     awq_stats = calibrate_awq_stats(model, calib_chunks)
     cfg_map = {c.name: c for c in QUANT_CONFIGS}
 
-    # --- PART 6A: 100 GSM8K Step-by-Step CoT (enable_thinking=False, max=512) ---
-    print(f"\n=== PART 6A: {len(problems)} GSM8K Step-by-Step CoT (max={COT_MAX_NEW}, batch={COT_BATCH_SIZE}) ===")
-    cot_prompts = [format_prompt(tokenizer, p["question"], enable_thinking=False) for p in problems]
-    bf16_cot_traces = None
-    bf16_tf_cache = None
-    cot_results = []
-
-    for cname in COT_CONFIGS:
-        cfg = cfg_map[cname]
-        t0 = time.perf_counter()
-        ws = apply_quant_config(model, snap, cfg, seed=42, awq_stats=awq_stats)
-        traces = generate_batched(model, tokenizer, cot_prompts, COT_BATCH_SIZE, COT_MAX_NEW, end_think_id)
-        if cname == "bf16":
-            bf16_cot_traces = traces
-        assert bf16_cot_traces is not None
-        tf_res, new_cache = teacher_forced_cot_audit(model, tokenizer, cot_prompts, bf16_cot_traces, bf16_tf_cache, n_audit=40)
-        if cname == "bf16":
-            bf16_tf_cache = new_cache
-        elapsed = round(time.perf_counter() - t0, 2)
-        row = summarize_rollouts(cname, cfg.label, cfg.bits_effective, ws["mean_rel_rmse"], traces, bf16_cot_traces, problems, tokenizer, elapsed)
-        row["teacher_forced"] = tf_res
-        cot_results.append(row)
-        med = f"{row['first_div_median_tok']:5.1f}" if row["first_div_median_tok"] is not None else "  ---"
-        print(
-            f"  [6A | {cname:14s}] Acc={row['acc_pct']:5.1f}% (reg={row['confusion']['regressions']:2d}, lucky={row['confusion']['lucky_flips']:2d}) "
-            f"| Branched={row['branched_trace_pct']:5.1f}% (med tok={med}) "
-            f"| Recover={row['branch_recovery_pct']:5.1f}% | Len={row['mean_total_tokens']:5.1f} ({row['delta_tokens_pct']:+5.1f}%) "
-            f"| Trunc={row['truncated_pct']:4.1f}% [{elapsed}s]"
-        )
-
-    # --- PART 6B: 24 GSM8K Full <think>...</think> Mode (enable_thinking=True, max=2048) ---
-    think_probs = problems[:THINK_NUM_PROBLEMS]
-    think_prompts = [format_prompt(tokenizer, p["question"], enable_thinking=True) for p in think_probs]
-    print(f"\n=== PART 6B: {len(think_probs)} GSM8K Full <think> Mode (max={THINK_MAX_NEW}, batch={THINK_BATCH_SIZE}) ===")
-    bf16_think_traces = None
-    think_results = []
-
-    for cname in THINK_CONFIGS:
-        cfg = cfg_map[cname]
-        t0 = time.perf_counter()
-        ws = apply_quant_config(model, snap, cfg, seed=42, awq_stats=awq_stats)
-        traces = generate_batched(model, tokenizer, think_prompts, THINK_BATCH_SIZE, THINK_MAX_NEW, end_think_id)
-        if cname == "bf16":
-            bf16_think_traces = traces
-        assert bf16_think_traces is not None
-        gate = eval_end_think_gate(model, tokenizer, think_prompts, bf16_think_traces, end_think_id)
-        elapsed = round(time.perf_counter() - t0, 2)
-        row = summarize_rollouts(cname, cfg.label, cfg.bits_effective, ws["mean_rel_rmse"], traces, bf16_think_traces, think_probs, tokenizer, elapsed)
-        row["end_think_gate"] = gate
-        think_results.append(row)
-        med = f"{row['first_div_median_tok']:5.1f}" if row["first_div_median_tok"] is not None else "  ---"
-        print(
-            f"  [6B | {cname:14s}] Acc={row['acc_pct']:5.1f}% (reg={row['confusion']['regressions']:2d}) "
-            f"| Branched={row['branched_trace_pct']:5.1f}% (med tok={med}) "
-            f"| Think={row['mean_think_tokens']:6.1f} ({row['delta_think_pct']:+5.1f}%) "
-            f"| Unterm={row['unterminated_think_pct']:4.1f}% "
-            f"| </think>Margin={gate['end_think_margin']:+.2f} (top1={gate['end_think_top1_pct']:5.1f}%) [{elapsed}s]"
-        )
-
-    restore_linear_weights(model, snap)
-    payload = {
-        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "model_id": MODEL_ID,
-        "gpu": torch.cuda.get_device_name(0),
-        "total_elapsed_sec": round(time.perf_counter() - t_all, 2),
-        "part_6a_cot": {"num_problems": len(problems), "max_new_tokens": COT_MAX_NEW, "configs": cot_results},
-        "part_6b_think": {"num_problems": len(think_probs), "max_new_tokens": THINK_MAX_NEW, "configs": think_results},
-    }
     out_dir = Path("results")
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_path = out_dir / "exp06_reasoning_rollouts.json"
-    out_path.write_text(json.dumps(payload, indent=2) + "\n")
-    print(f"\n[Deep Dive A COMPLETE] Saved {out_path} ({payload['total_elapsed_sec']}s)")
+    p6a_path = out_dir / "exp06a_cot.json"
+    p6b_path = out_dir / "exp06b_think.json"
+
+    # --- PART 6A: 64 GSM8K Step-by-Step CoT (enable_thinking=False, max=512, batch=64) ---
+    if RUN_PART in ("both", "6a"):
+        print(f"\n=== PART 6A: {len(problems)} GSM8K Step-by-Step CoT (max={COT_MAX_NEW}, batch={COT_BATCH_SIZE}) ===")
+        cot_prompts = [format_prompt(tokenizer, p["question"], enable_thinking=False) for p in problems]
+        bf16_cot_traces = None
+        bf16_tf_cache = None
+        cot_results = []
+
+        for cname in COT_CONFIGS:
+            cfg = cfg_map[cname]
+            t0 = time.perf_counter()
+            ws = apply_quant_config(model, snap, cfg, seed=42, awq_stats=awq_stats)
+            traces = generate_batched(model, tokenizer, cot_prompts, COT_BATCH_SIZE, COT_MAX_NEW, end_think_id)
+            if cname == "bf16":
+                bf16_cot_traces = traces
+            assert bf16_cot_traces is not None
+            tf_res, new_cache = teacher_forced_cot_audit(model, tokenizer, cot_prompts, bf16_cot_traces, bf16_tf_cache, n_audit=32)
+            if cname == "bf16":
+                bf16_tf_cache = new_cache
+            elapsed = round(time.perf_counter() - t0, 2)
+            row = summarize_rollouts(cname, cfg.label, cfg.bits_effective, ws["mean_rel_rmse"], traces, bf16_cot_traces, problems, tokenizer, elapsed)
+            row["teacher_forced"] = tf_res
+            cot_results.append(row)
+            med = f"{row['first_div_median_tok']:5.1f}" if row["first_div_median_tok"] is not None else "  ---"
+            print(
+                f"  [6A | {cname:14s}] Acc={row['acc_pct']:5.1f}% (reg={row['confusion']['regressions']:2d}, lucky={row['confusion']['lucky_flips']:2d}) "
+                f"| Branched={row['branched_trace_pct']:5.1f}% (med tok={med}) "
+                f"| Recover={row['branch_recovery_pct']:5.1f}% | Len={row['mean_total_tokens']:5.1f} ({row['delta_tokens_pct']:+5.1f}%) "
+                f"| Trunc={row['truncated_pct']:4.1f}% [{elapsed}s]"
+            )
+        p6a_path.write_text(json.dumps({"num_problems": len(problems), "max_new_tokens": COT_MAX_NEW, "configs": cot_results}, indent=2) + "\n")
+        print(f"  Saved checkpoint {p6a_path}")
+
+    # --- PART 6B: 24 GSM8K Full <think>...</think> Mode (enable_thinking=True, max=2048, batch=24) ---
+    if RUN_PART in ("both", "6b"):
+        think_probs = problems[:THINK_NUM_PROBLEMS]
+        think_prompts = [format_prompt(tokenizer, p["question"], enable_thinking=True) for p in think_probs]
+        print(f"\n=== PART 6B: {len(think_probs)} GSM8K Full <think> Mode (max={THINK_MAX_NEW}, batch={THINK_BATCH_SIZE}) ===")
+        bf16_think_traces = None
+        think_results = []
+
+        for cname in THINK_CONFIGS:
+            cfg = cfg_map[cname]
+            t0 = time.perf_counter()
+            ws = apply_quant_config(model, snap, cfg, seed=42, awq_stats=awq_stats)
+            traces = generate_batched(model, tokenizer, think_prompts, THINK_BATCH_SIZE, THINK_MAX_NEW, end_think_id)
+            if cname == "bf16":
+                bf16_think_traces = traces
+            assert bf16_think_traces is not None
+            gate = eval_end_think_gate(model, tokenizer, think_prompts, bf16_think_traces, end_think_id)
+            elapsed = round(time.perf_counter() - t0, 2)
+            row = summarize_rollouts(cname, cfg.label, cfg.bits_effective, ws["mean_rel_rmse"], traces, bf16_think_traces, think_probs, tokenizer, elapsed)
+            row["end_think_gate"] = gate
+            think_results.append(row)
+            med = f"{row['first_div_median_tok']:5.1f}" if row["first_div_median_tok"] is not None else "  ---"
+            print(
+                f"  [6B | {cname:14s}] Acc={row['acc_pct']:5.1f}% (reg={row['confusion']['regressions']:2d}) "
+                f"| Branched={row['branched_trace_pct']:5.1f}% (med tok={med}) "
+                f"| Think={row['mean_think_tokens']:6.1f} ({row['delta_think_pct']:+5.1f}%) "
+                f"| Unterm={row['unterminated_think_pct']:4.1f}% "
+                f"| </think>Margin={gate['end_think_margin']:+.2f} (top1={gate['end_think_top1_pct']:5.1f}%) [{elapsed}s]"
+            )
+        p6b_path.write_text(json.dumps({"num_problems": len(think_probs), "max_new_tokens": THINK_MAX_NEW, "configs": think_results}, indent=2) + "\n")
+        print(f"  Saved checkpoint {p6b_path}")
+
+    restore_linear_weights(model, snap)
+    if p6a_path.exists() and p6b_path.exists():
+        payload = {
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+            "model_id": MODEL_ID,
+            "gpu": torch.cuda.get_device_name(0),
+            "total_elapsed_sec": round(time.perf_counter() - t_all, 2),
+            "part_6a_cot": json.loads(p6a_path.read_text()),
+            "part_6b_think": json.loads(p6b_path.read_text()),
+        }
+        out_path = out_dir / "exp06_reasoning_rollouts.json"
+        out_path.write_text(json.dumps(payload, indent=2) + "\n")
+        print(f"\n[Deep Dive A COMPLETE] Merged {out_path} ({payload['total_elapsed_sec']}s)")
 
 
 if __name__ == "__main__":
