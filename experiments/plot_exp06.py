@@ -40,7 +40,9 @@ def main() -> None:
     ax1.set_xticks(x)
     ax1.set_xticklabels(labels, rotation=28, ha="right", fontsize=8.0)
     ax1.set_ylabel("Percentage (%)")
-    ax1.set_title("100 GSM8K Rollouts: Accuracy Holds as Traces Branch", pad=10)
+    n_cot = d["part_6a_cot"]["num_problems"]
+    n_think = d["part_6b_think"]["num_problems"]
+    ax1.set_title(f"{n_cot} GSM8K Rollouts: Accuracy Holds as Traces Branch", pad=10)
     ax1.legend(loc="lower right", frameon=True, fontsize=8.2)
 
     # Panel 2: Median First Branching Token Index (IQR error bars)
@@ -97,7 +99,7 @@ def main() -> None:
     t_bf16 = think[0]
     t_int4 = think[-1]
     fig.suptitle(
-        f"Deep Dive A: Autoregressive GSM8K CoT Branching & Self-Recovery ({d['model_id']}, 900 Clean Rollouts + 120 <think> Rollouts)",
+        f"Deep Dive A: Autoregressive GSM8K CoT Branching & Self-Recovery ({d['model_id']}, {n_cot * len(cot)} Clean Rollouts + {n_think * len(think)} <think> Rollouts)",
         fontsize=13.5,
         fontweight="bold",
         y=0.985,
@@ -120,6 +122,83 @@ def main() -> None:
     fig.savefig(out)
     plt.close(fig)
     print("Saved", out)
+
+    # --- Figure 2: Part 6B Full <think> Token Tax & </think> Gate Integrity Check ---
+    fig2, (bx1, bx2, bx3) = plt.subplots(1, 3, figsize=(18.5, 5.6))
+    t_labels = [c["label"] for c in think]
+    tx = np.arange(len(think))
+    cot_map = {c["name"]: c for c in cot}
+
+    # Panel 1: <think> Token Tax (%) vs Clean CoT Length Delta (%)
+    think_delta = [c["delta_think_pct"] for c in think]
+    cot_delta = [cot_map[c["name"]]["delta_tokens_pct"] for c in think]
+    bars_t = bx1.bar(tx - 0.19, think_delta, width=0.36, color=PALETTE["int4"], alpha=0.92, label="Full <think> Mode (Δ Think Tokens %)")
+    bars_c = bx1.bar(tx + 0.19, cot_delta, width=0.36, color="#39c5cf", alpha=0.9, label="Clean CoT Mode (Δ Total Tokens %)")
+    bx1.axhline(0, color=PALETTE["muted"], linewidth=0.9, linestyle="--")
+    for b, val in zip(bars_t, think_delta):
+        if abs(val) > 0.05:
+            bx1.text(b.get_x() + b.get_width() / 2, val + (1.4 if val >= 0 else -3.0), f"{val:+.1f}%", ha="center", va="bottom", fontsize=8.2, fontweight="bold", color=PALETTE["int4"])
+    for b, val in zip(bars_c, cot_delta):
+        if abs(val) > 0.05:
+            bx1.text(b.get_x() + b.get_width() / 2, val + (1.4 if val >= 0 else -3.5), f"{val:+.1f}%", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color="#39c5cf")
+    bx1.set_ylim(-10, max(think_delta) + 12)
+    bx1.set_xticks(tx)
+    bx1.set_xticklabels(t_labels, rotation=24, ha="right", fontsize=8.4)
+    bx1.set_ylabel("Token Length Change vs BF16 (%)")
+    bx1.set_title("The Hidden <think> Token Tax (+26% to +40%)", pad=10)
+    bx1.legend(loc="upper left", frameon=True, fontsize=8.2)
+
+    # Panel 2: <think> Accuracy vs Unterminated Thinking Loop %
+    t_accs = [c["acc_pct"] for c in think]
+    unterm = [c["unterminated_think_pct"] for c in think]
+    b_acc = bx2.bar(tx - 0.19, t_accs, width=0.36, color=PALETTE["fp8"], alpha=0.9, label="GSM8K Accuracy (%)")
+    b_unt = bx2.bar(tx + 0.19, unterm, width=0.36, color="#d29922", alpha=0.92, label="Unterminated <think> @2048 (%)")
+    for b, val in zip(b_acc, t_accs):
+        bx2.text(b.get_x() + b.get_width() / 2, val + 1.8, f"{val:.1f}%", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=PALETTE["fp8"])
+    for b, val in zip(b_unt, unterm):
+        bx2.text(b.get_x() + b.get_width() / 2, val + 1.8, f"{val:.1f}%", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color="#d29922")
+    bx2.set_ylim(0, 122)
+    bx2.set_xticks(tx)
+    bx2.set_xticklabels(t_labels, rotation=24, ha="right", fontsize=8.4)
+    bx2.set_ylabel("Percentage (%)")
+    bx2.set_title("AWQ Cuts Loops; RTN/NVFP4 Nearly Double Them", pad=10)
+    bx2.legend(loc="upper right", frameon=True, fontsize=8.0)
+
+    # Panel 3: </think> Stop-Gate Logit Margin (Falsified Hypothesis Integrity Check)
+    margins = [c["end_think_gate"]["end_think_margin"] for c in think]
+    top1s = [c["end_think_gate"]["end_think_top1_pct"] for c in think]
+    b_mrg = bx3.bar(tx, margins, width=0.52, color=PALETTE["nvfp4"], alpha=0.88)
+    for b, m, t1 in zip(b_mrg, margins, top1s):
+        bx3.text(b.get_x() + b.get_width() / 2, m + 0.35, f"+{m:.2f}\n({t1:.0f}% top-1)", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=PALETTE["text"])
+    bx3.set_ylim(0, max(margins) * 1.28)
+    bx3.set_xticks(tx)
+    bx3.set_xticklabels(t_labels, rotation=24, ha="right", fontsize=8.4)
+    bx3.set_ylabel("</think> Logit Margin at BF16 Stop Step")
+    bx3.set_title("Integrity Check: </think> Gate Is 100% Intact!", pad=10)
+
+    fig2.suptitle(
+        f"Deep Dive A (Part 6B): Quantization's Hidden <think> Token Tax & Falsified Stop-Gate Hypothesis ({d['model_id']}, {n_think} GSM8K × 5 Precisions @2048)",
+        fontsize=13.0,
+        fontweight="bold",
+        y=0.985,
+    )
+    fig2.text(
+        0.5,
+        0.012,
+        (
+            f"Mean <think> tokens: BF16 {t_bf16['mean_think_tokens']:.0f} → FP8 {think[1]['mean_think_tokens']:.0f} (+7.6%) → AWQ {think[3]['mean_think_tokens']:.0f} (+9.6%) "
+            f"→ NVFP4 {think[2]['mean_think_tokens']:.0f} (+25.9%) → RTN INT4 {t_int4['mean_think_tokens']:.0f} (+40.1%)  |  "
+            f"Cause: early branching (med tok #4–10) triggers self-doubt loops, NOT a broken </think> token gate"
+        ),
+        ha="center",
+        fontsize=8.3,
+        color=PALETTE["muted"],
+    )
+    plt.tight_layout(rect=[0, 0.045, 1, 0.93])
+    out2 = PLOTS_DIR / "exp06b_think_tax.png"
+    fig2.savefig(out2)
+    plt.close(fig2)
+    print("Saved", out2)
 
 
 if __name__ == "__main__":
